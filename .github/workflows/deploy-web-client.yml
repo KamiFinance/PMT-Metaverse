@@ -1,0 +1,24 @@
+name: Deploy Web Client
+
+on:
+  push:
+    branches: [main]
+    paths: [pixel-streaming/web-client/**]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Copy web client to server
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host:     ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key:      ${{ secrets.SERVER_SSH_KEY }}
+          script: |
+            rsync -av /opt/pmt-metaverse/pixel-streaming/web-client/               /opt/pixel-streaming/SignallingWebServer/Public/
+            echo "Web client deployed at $(date)"

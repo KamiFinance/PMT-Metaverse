@@ -1,0 +1,26 @@
+{
+  "FileVersion": 3,
+  "EngineAssociation": "5.3",
+  "Category": "Games",
+  "Description": "PMT Chain Metaverse — Photorealistic blockchain world",
+  "Modules": [
+    {
+      "Name":          "PMTMetaverse",
+      "Type":          "Runtime",
+      "LoadingPhase":  "Default",
+      "AdditionalDependencies": ["Engine", "HTTP", "Json", "JsonUtilities"]
+    }
+  ],
+  "Plugins": [
+    { "Name": "PixelStreaming",    "Enabled": true  },
+    { "Name": "NNI",               "Enabled": true  },
+    { "Name": "EnhancedInput",     "Enabled": true  },
+    { "Name": "MetaHuman",         "Enabled": true  },
+    { "Name": "ChaosVehicles",     "Enabled": true  },
+    { "Name": "PCG",               "Enabled": true  },
+    { "Name": "Nanite",            "Enabled": true  },
+    { "Name": "VirtualShadowMaps", "Enabled": true  },
+    { "Name": "Lumen",             "Enabled": true  },
+    { "Name": "TemporalSuperRes",  "Enabled": true  }
+  ]
+}

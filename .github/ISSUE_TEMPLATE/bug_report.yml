@@ -1,0 +1,31 @@
+name: Bug Report
+description: Report a bug in the PMT Metaverse
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      placeholder: Describe the bug clearly
+    validations:
+      required: true
+  - type: dropdown
+    id: component
+    attributes:
+      label: Which component?
+      options:
+        - Smart Contracts
+        - Bridge API
+        - Pixel Streaming / Web Client
+        - UE5 World
+        - Wallet Connect
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Go to...
+2. Click...
+3. See error"

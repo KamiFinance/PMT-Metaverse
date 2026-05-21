@@ -1,0 +1,62 @@
+version: "3.9"
+
+services:
+
+  # ── Bridge API (blockchain ↔ UE5) ───────────────────────────────────────────
+  bridge-api:
+    build: ./bridge-api
+    restart: unless-stopped
+    ports:
+      - "4000:4000"
+    environment:
+      - PMT_RPC_URL=https://node1-ipm.dweb3.wtf
+      - PMT_CHAIN_ID=290290
+      - PMT_LAND_ADDRESS=${PMT_LAND_ADDRESS}
+      - PMT_AVATAR_ADDRESS=${PMT_AVATAR_ADDRESS}
+      - PMT_MARKETPLACE_ADDRESS=${PMT_MARKETPLACE_ADDRESS}
+      - PMT_EVENTS_ADDRESS=${PMT_EVENTS_ADDRESS}
+      - UE5_API_KEY=${UE5_API_KEY}
+      - PORT=4000
+      - NODE_ENV=production
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4000/health"]
+      interval: 30s
+      timeout: 10s
+
+  # ── Pixel Streaming signaling server (Epic's official image) ─────────────────
+  signaling:
+    image: ghcr.io/epicgames/pixel-streaming-signaling-server:5.3
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "8888:8888"
+    volumes:
+      - ./pixel-streaming/signaling/config.json:/config/config.json:ro
+      - ./pixel-streaming/web-client:/opt/pixel-streaming/SignallingWebServer/Public:ro
+    depends_on:
+      - bridge-api
+
+  # ── Turn/STUN server for WebRTC NAT traversal ────────────────────────────────
+  coturn:
+    image: coturn/coturn:latest
+    restart: unless-stopped
+    network_mode: host
+    command: >
+      -n --log-file=stdout
+      --min-port=49160 --max-port=49200
+      --realm=pmt-metaverse
+
+  # ── Nginx reverse proxy (TLS termination) ────────────────────────────────────
+  nginx:
+    image: nginx:alpine
+    restart: unless-stopped
+    ports:
+      - "443:443"
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/certs:/etc/nginx/certs:ro
+    depends_on:
+      - signaling
+      - bridge-api

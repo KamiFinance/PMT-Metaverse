@@ -1,0 +1,26 @@
+name: Feature Request
+description: Suggest a new feature for the metaverse
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What feature do you want?
+    validations:
+      required: true
+  - type: dropdown
+    id: zone
+    attributes:
+      label: Which zone/system does this affect?
+      options:
+        - NFT Gallery
+        - Event Arena
+        - Token Exchange
+        - Avatar Lab
+        - Marketplace
+        - Land System
+        - Economy / Tokenomics
+        - UE5 Graphics
+        - Multiplayer
+        - Other

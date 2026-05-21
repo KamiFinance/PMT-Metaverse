@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PMT Chain Metaverse</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:   rgba(2,2,18,0.88);
+      --bord: rgba(100,70,255,0.35);
+      --pur:  #8877ee;
+      --teal: #33ddaa;
+      --gold: #ffcc44;
+      --pink: #dd77ff;
+      --red:  #ff7744;
+      --font: 'Courier New', monospace;
+    }
+    body { background: #01010a; overflow: hidden; font-family: var(--font); }
+    #ue5-video {
+      position: fixed; inset: 0; width: 100vw; height: 100vh;
+      object-fit: cover; display: block; cursor: none;
+    }
+    #loading {
+      position: fixed; inset: 0; background: #01010a;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      z-index: 200;
+    }
+    #loading h1 { font-size: 22px; color: var(--pur); margin-bottom: 8px; }
+    #loading p  { font-size: 13px; color: rgba(150,140,200,0.7); }
+    #loading-bar-wrap { width: 260px; height: 3px; background: rgba(100,70,255,0.2); border-radius: 2px; margin: 20px 0 8px; }
+    #loading-bar { height: 100%; width: 0%; background: var(--pur); border-radius: 2px; transition: width 0.3s; }
+    #loading-status { font-size: 11px; color: rgba(120,110,180,0.7); }
+
+    .pill {
+      background: var(--bg); border: 0.5px solid var(--bord);
+      border-radius: 6px; padding: 5px 11px; font-size: 11px; white-space: nowrap;
+    }
+    #hud-top {
+      position: fixed; top: 14px; left: 14px; right: 14px; z-index: 100;
+      display: flex; gap: 8px; flex-wrap: wrap; pointer-events: none;
+    }
+    #hud-bottom {
+      position: fixed; bottom: 14px; left: 14px; right: 14px; z-index: 100;
+      display: flex; gap: 8px; justify-content: space-between; pointer-events: none;
+    }
+    .hud-btn {
+      pointer-events: all; cursor: pointer;
+      background: rgba(80,55,200,0.22); border: 0.5px solid rgba(100,70,255,0.55);
+      border-radius: 6px; padding: 5px 12px; font-size: 11px; color: var(--pur);
+      font-family: var(--font); transition: background 0.15s;
+    }
+    .hud-btn:hover { background: rgba(100,70,255,0.38); }
+
+    /* Transaction modal — shown when UE5 triggers a tx */
+    #tx-modal {
+      position: fixed; inset: 0; z-index: 300;
+      background: rgba(1,1,12,0.82); display: none;
+      align-items: center; justify-content: center; backdrop-filter: blur(6px);
+    }
+    #tx-modal.show { display: flex; }
+    .tx-card {
+      background: #07071e; border: 0.5px solid rgba(100,70,255,0.6);
+      border-radius: 14px; padding: 28px 30px; width: 360px;
+    }
+    .tx-card h2 { font-size: 15px; color: #c0b8ff; margin-bottom: 8px; }
+    .tx-card p  { font-size: 12px; color: rgba(160,150,210,0.8); margin-bottom: 16px; line-height: 1.55; }
+    .tx-row { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 8px; }
+    .tx-label { color: rgba(150,140,200,0.7); }
+    .tx-value { color: var(--gold); font-weight: 600; }
+    .tx-status { font-size: 11px; color: var(--teal); margin: 10px 0; min-height: 16px; }
+    .tx-actions { display: flex; gap: 10px; margin-top: 18px; }
+    .btn-primary {
+      flex: 1; padding: 10px; background: rgba(80,55,200,0.3);
+      border: 0.5px solid rgba(100,70,255,0.7); border-radius: 8px;
+      color: var(--pur); font-family: var(--font); font-size: 12px; cursor: pointer;
+    }
+    .btn-primary:hover { background: rgba(100,70,255,0.45); }
+    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-cancel {
+      flex: 1; padding: 10px; background: transparent;
+      border: 0.5px solid rgba(100,70,255,0.25); border-radius: 8px;
+      color: rgba(150,140,200,0.7); font-family: var(--font); font-size: 12px; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Loading screen -->
+<div id="loading">
+  <h1>PMT Chain Metaverse</h1>
+  <p>Connecting to Unreal Engine 5 stream…</p>
+  <div id="loading-bar-wrap"><div id="loading-bar"></div></div>
+  <p id="loading-status">Initialising WebRTC…</p>
+</div>
+
+<!-- UE5 pixel stream video -->
+<video id="ue5-video" autoplay playsinline muted></video>
+
+<!-- HUD overlay (drawn in HTML, on top of UE5 video) -->
+<div id="hud-top">
+  <span class="pill" style="color:var(--pur);">⬡ PMT Chain</span>
+  <span class="pill" id="hud-block"   style="color:var(--teal);">Block #—</span>
+  <span class="pill" id="hud-parcels" style="color:var(--red);">— / 2048 parcels</span>
+  <span class="pill" id="hud-balance" style="color:var(--gold); display:none;">— PMT</span>
+  <span class="pill" id="hud-addr"    style="color:var(--pur); display:none;">—</span>
+  <button class="hud-btn" id="btn-connect" style="pointer-events:all;">Connect Wallet</button>
+  <button class="hud-btn" id="btn-mint-parcel" style="display:none;">Mint Parcel</button>
+  <button class="hud-btn" id="btn-mint-avatar" style="display:none;color:var(--pink);border-color:rgba(200,50,255,0.55);">Mint Avatar</button>
+</div>
+<div id="hud-bottom">
+  <span class="pill" id="hud-zone" style="color:var(--teal);">Central Hub</span>
+  <span class="pill" style="color:rgba(120,110,180,0.6);font-size:10px;">WASD move · Mouse look · Click interact</span>
+  <span class="pill" id="stream-quality" style="color:rgba(100,90,160,0.7);">HD · 60fps</span>
+</div>
+
+<!-- Transaction signing modal -->
+<div id="tx-modal">
+  <div class="tx-card">
+    <h2 id="tx-title">Confirm Transaction</h2>
+    <p  id="tx-desc">—</p>
+    <div class="tx-row"><span class="tx-label">To</span><span class="tx-value" id="tx-to" style="font-size:10px;">—</span></div>
+    <div class="tx-row"><span class="tx-label">Amount</span><span class="tx-value" id="tx-value">—</span></div>
+    <div class="tx-row"><span class="tx-label">Chain</span><span class="tx-value">PMT Chain · 290290</span></div>
+    <div class="tx-status" id="tx-status"></div>
+    <div class="tx-actions">
+      <button class="btn-primary" id="btn-tx-confirm">Sign with MetaMask</button>
+      <button class="btn-cancel"  id="btn-tx-cancel">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Epic Pixel Streaming frontend -->
+<script src="https://cdn.jsdelivr.net/npm/@epicgames-ps/lib-pixelstreamingfrontend-ue5.2@0.0.3/dist/index.min.js"></script>
+<script type="module" src="pmt-overlay.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "LogToFile":              true,
+  "LogVerbose":             false,
+  "HttpPort":               80,
+  "HttpsPort":              443,
+  "UseHTTPS":               false,
+  "StreamerPort":           8888,
+  "PlayerPort":             80,
+  "UseMatchmaker":          false,
+  "PublicIp":               "YOUR_SERVER_PUBLIC_IP",
+  "peerConnectionOptions": {
+    "iceServers": [
+      { "urls": ["stun:stun.l.google.com:19302"] }
+    ]
+  },
+  "HomepageFile":           "index.html",
+  "AdditionalRoutes":       {},
+  "LogPreserveLines":       100,
+  "MaxPlayerCount":         -1,
+  "DisableSSLCert":         true
+}
